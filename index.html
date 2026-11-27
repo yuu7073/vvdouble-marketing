@@ -251,6 +251,7 @@ svg.i{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .nl.p{background:#FFD9E6}.nl.b{background:#D9ECFF}
 .nl .m{font-size:10px;opacity:.65;margin-top:4px;display:flex;gap:8px}
 .nl .m button{margin-left:auto;font-size:10px;border:none;background:rgba(255,255,255,.7);border-radius:5px;padding:1px 6px}
+.nl .m button+button{margin-left:0}.nl .m button.dl{color:#B3261E}
 
 /* modal */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
@@ -827,7 +828,7 @@ function renderNoteList(){
   var h='<div class="h"><b>便利貼</b><span>'+notes.length+'</span></div>';
   var l=notes.slice().sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);});
   if(!l.length) h+='<div class="empty">無</div>';
-  l.forEach(function(n){ var targets=n.to==='all'?staffNames():[n.to]; var rd=targets.filter(function(x){return n.read&&n.read[x];}); h+='<div class="nl '+esc(n.color)+'"'+(n.archived?' style="opacity:.5"':'')+'>'+esc(n.text)+'<div class="m"><span>'+esc(n.by)+' → '+(n.to==='all'?'全部':esc(n.to))+'</span><span>'+md(ymd(new Date(n.createdAt||Date.now())))+'</span><span>'+(rd.length?'已讀 '+rd.join('、'):'未讀')+'</span>'+(n.archived?'<button data-act="note-restore" data-id="'+n.id+'">放回</button>':'')+'</div></div>'; });
+  l.forEach(function(n){ var targets=n.to==='all'?staffNames():[n.to]; var rd=targets.filter(function(x){return n.read&&n.read[x];}); h+='<div class="nl '+esc(n.color)+'"'+(n.archived?' style="opacity:.5"':'')+'>'+esc(n.text)+'<div class="m"><span>'+esc(n.by)+' → '+(n.to==='all'?'全部':esc(n.to))+'</span><span>'+md(ymd(new Date(n.createdAt||Date.now())))+'</span><span>'+(rd.length?'已讀 '+rd.join('、'):'未讀')+'</span>'+(n.archived?'<button data-act="note-restore" data-id="'+n.id+'">放回</button>':'')+((n.by===me.name||isAdmin())?'<button class="dl" data-act="note-del" data-id="'+n.id+'">刪除</button>':'')+'</div></div>'; });
   $('nlist').innerHTML=h;
 }
 function fillComposer(){
@@ -1116,6 +1117,7 @@ document.addEventListener('click', function(e){
   if(act==='note-read'){ var u={}; u['read.'+me.name]=Date.now(); db.collection(COL.notes).doc(id).update(u); return; }
   if(act==='note-archive'){ db.collection(COL.notes).doc(id).update({archived:true}); return; }
   if(act==='note-restore'){ db.collection(COL.notes).doc(id).update({archived:false}); renderNoteList(); return; }
+  if(act==='note-del'){ if(!confirm('刪除這張便利貼？')) return; db.collection(COL.notes).doc(id).delete().then(function(){ notes=notes.filter(function(x){return x.id!==id;}); renderNoteList(); renderNotes(); toast('已刪除'); }).catch(function(){ toast('刪除失敗'); }); return; }
   if(act==='note-open'){ notesHidden=false; $('btnNoteHide').textContent='收起'; renderNotes(); return; }
   /* kol */
   if(act==='kol-add'){ db.collection(COL.kols).add({name:'',item:'',fee:'',steps:{},createdAt:Date.now()}); return; }
