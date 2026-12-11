@@ -326,6 +326,7 @@ svg.i{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke
     <input type="password" id="lgPw" placeholder="密碼" autocomplete="current-password" required>
     <div class="err" id="lgErr"></div>
     <button class="btn pr" style="width:100%;padding:10px" type="submit">登入</button>
+    <button type="button" id="lgForgot" style="background:none;border:0;color:#6A7085;font-size:12px;margin-top:10px;cursor:pointer;width:100%">忘記密碼</button>
   </form>
 </div>
 
@@ -409,7 +410,6 @@ firebase.initializeApp(FB_CONFIG);
 var auth = firebase.auth();
 var db = firebase.firestore();
 var COL = { tasks:'mkt_tasks', notes:'mkt_notes', events:'mkt_events', kols:'mkt_kols', settings:'mkt_settings', leaves:'mkt_leaves', logs:'mkt_logs' };
-var SEED_ADMIN = { email:'yuu7073@gmail.com', name:'V', role:'admin', color:'#2F6FED' };
 var CATS = ['當天限動','上架準備','貼文 · Reels','KOL','請託'];
 var CAT_KEYS = ['限動','上架','貼文','KOL','請託'];
 var GRPS = ['發布','製作/剪輯','公告','籌備','KOL','主管交辦','同事請託','其他'];
@@ -417,8 +417,6 @@ var GRP_ORDER = [3,1,2,4,5,6,7,8];   /* 顯示順序：公告置頂 */
 var calMode = 'pub'; try{ calMode = localStorage.getItem('mktCalMode')==='all' ? 'all' : 'pub'; }catch(x){}
 var CYCLE_ANCHOR = '2026-11-23';   /* 兩週會議起點 */
 var KPI = { storyWeekday:10, storyWeekend:5, fbPerDay:3, knowledgePerWeek:2, quickPerWeekMin:5, quickPerWeekMax:10, overviewPerWeekMin:1, overviewPerWeekMax:2, kolVideoPerWeek:2, brandVideoPerMonth:2, otherVideoPerWeekMin:1, otherVideoPerWeekMax:2 };
-/* 排程表匯入（11/16 起，來源：行銷行事曆試算表） */
-var DEMO = {"tasks":[{"date":"2026-11-16","line":"IG GA開箱影片 雯雯","text":"GA開箱影片 雯雯","platform":"IG","who":"家榛","assist":null,"cat":3,"count":null,"time":"","order":1,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":true},{"date":"2026-11-16","line":"IG GA開箱影片 泡芙","text":"GA開箱影片 泡芙","platform":"IG","who":"家榛","assist":null,"cat":3,"count":null,"time":"","order":2,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":true},{"date":"2026-11-16","line":"IG GA BS正片 20:00","text":"GA BS正片","platform":"IG","who":"家榛","assist":null,"cat":3,"count":null,"time":"20:00","order":3,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":true},{"date":"2026-11-16","line":"FB 20:00 新品單品介紹發文","text":"新品單品介紹發文","platform":"FB","who":"小逸","assist":null,"cat":3,"count":null,"time":"20:00","order":1,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":true},{"date":"2026-11-16","line":"IG 新品限動*10","text":"新品限動","platform":"IG","who":"家榛","assist":null,"cat":1,"count":10,"time":"","order":4,"common":false,"imported":true,"createdBy":"排程表","done":10,"doneFlag":false},{"date":"2026-11-16","line":"上架 新品上架 7點前完成","text":"新品上架 7點前完成","platform":"其他","who":"小逸","assist":null,"cat":2,"count":null,"time":"","order":2,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":true},{"date":"2026-11-16","line":"KOL 公關品清單+商品 double check","text":"KOL 公關品清單+商品 double check","platform":"其他","who":"小逸","assist":null,"cat":4,"count":null,"time":"","order":3,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":true},{"date":"2026-11-16","line":"KOL 其他KOL合作待辦","text":"KOL 其他KOL合作待辦","platform":"其他","who":"小逸","assist":null,"cat":4,"count":null,"time":"","order":4,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":true},{"date":"2026-11-16","line":"請託 整理會議室","text":"整理會議室","platform":"其他","who":"小逸","assist":null,"cat":5,"count":null,"time":"","order":5,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":true},{"date":"2026-11-17","line":"IG 3人穿搭Reels","text":"3人穿搭Reels","platform":"IG","who":"家榛","assist":null,"cat":3,"count":null,"time":"","order":1,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":true},{"date":"2026-11-17","line":"FB 12:00 貼文發布","text":"貼文發布","platform":"FB","who":"小逸","assist":null,"cat":3,"count":null,"time":"12:00","order":1,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":true},{"date":"2026-11-17","line":"IG 妞妞合作貼文","text":"妞妞合作貼文","platform":"IG","who":"小逸","assist":null,"cat":3,"count":null,"time":"","order":2,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":true},{"date":"2026-11-17","line":"IG 姿姿貼文發布","text":"姿姿貼文發布","platform":"IG","who":"小逸","assist":null,"cat":3,"count":null,"time":"","order":3,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":true},{"date":"2026-11-17","line":"IG 限動*5","text":"限動","platform":"IG","who":"家榛","assist":null,"cat":1,"count":5,"time":"","order":2,"common":false,"imported":true,"createdBy":"排程表","done":5,"doneFlag":false},{"date":"2026-11-18","line":"IG 知識型貼文 20:00","text":"知識型貼文","platform":"IG","who":"小逸","assist":null,"cat":3,"count":null,"time":"20:00","order":1,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":true},{"date":"2026-11-18","line":"IG 亮亮穿搭合作貼文","text":"亮亮穿搭合作貼文","platform":"IG","who":"小逸","assist":null,"cat":3,"count":null,"time":"","order":2,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":true},{"date":"2026-11-18","line":"IG 雯雯11/3新品Reels","text":"雯雯11/3新品Reels","platform":"IG","who":"家榛","assist":null,"cat":3,"count":null,"time":"","order":1,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":true},{"date":"2026-11-18","line":"上架 門市陳列快剪 新一中","text":"門市陳列快剪 新一中","platform":"其他","who":"家榛","assist":null,"cat":2,"count":null,"time":"","order":2,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":true},{"date":"2026-11-18","line":"FB 20:00 新品單品介紹發文","text":"新品單品介紹發文","platform":"FB","who":"小逸","assist":null,"cat":3,"count":null,"time":"20:00","order":3,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":true},{"date":"2026-11-18","line":"IG 限動*5","text":"限動","platform":"IG","who":"家榛","assist":null,"cat":1,"count":5,"time":"","order":3,"common":false,"imported":true,"createdBy":"排程表","done":5,"doneFlag":false},{"date":"2026-11-18","line":"IG 限動*10 上午5/下午5","text":"限動 上午5/下午5","platform":"IG","who":"小逸","assist":null,"cat":1,"count":10,"time":"","order":4,"common":false,"imported":true,"createdBy":"排程表","done":10,"doneFlag":false},{"date":"2026-11-18","line":"KOL 上午提醒倉庫寄艾莉+芳妮公關品","text":"KOL 上午提醒倉庫寄艾莉+芳妮公關品","platform":"其他","who":"小逸","assist":null,"cat":4,"count":null,"time":"","order":5,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":true},{"date":"2026-11-18","line":"KOL 寄一份小卡給亮亮 下午","text":"KOL 寄一份小卡給亮亮","platform":"其他","who":"小逸","assist":null,"cat":4,"count":null,"time":"下午","order":6,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":false},{"date":"2026-11-18","line":"KOL 確認奔奔小姐員購品項","text":"KOL 確認奔奔小姐員購品項","platform":"其他","who":"小逸","assist":null,"cat":4,"count":null,"time":"","order":7,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":false},{"date":"2026-11-18","line":"KOL 小愛影片+文案審閱 下午","text":"KOL 小愛影片+文案審閱","platform":"其他","who":"小逸","assist":null,"cat":3,"count":null,"time":"下午","order":8,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":false},{"date":"2026-11-18","line":"IG 製作知識型貼文內容","text":"製作知識型貼文內容","platform":"IG","who":"小逸","assist":null,"cat":3,"count":null,"time":"","order":9,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":false},{"date":"2026-11-18","line":"KOL 聯名KOL拍攝合作 亮亮11/18 小愛11/20","text":"KOL 聯名KOL拍攝合作 亮亮11/18 小愛11/20","platform":"其他","who":"小逸","assist":null,"cat":3,"count":null,"time":"","order":10,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":false},{"date":"2026-11-18","line":"KOL 10月KOL合作貼文狀況 雯雯11/18發布","text":"KOL 10月KOL合作貼文狀況 雯雯11/18發布","platform":"其他","who":"小逸","assist":null,"cat":3,"count":null,"time":"","order":11,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":false},{"date":"2026-11-18","line":"請託 12/15 12/29 拍攝企劃","text":"12/15 12/29 拍攝企劃","platform":"其他","who":"小逸","assist":null,"cat":5,"count":null,"time":"","order":12,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":false},{"date":"2026-11-18","line":"請託 黑色星期五活動","text":"黑色星期五活動","platform":"其他","who":"小逸","assist":null,"cat":5,"count":null,"time":"","order":13,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":false},{"date":"2026-11-18","line":"KOL 11月員購 寄送+計算金額","text":"KOL 11月員購 寄送+計算金額","platform":"其他","who":"小逸","assist":null,"cat":4,"count":null,"time":"","order":14,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":false},{"date":"2026-11-19","line":"IG Reels影片","text":"Reels影片","platform":"IG","who":"家榛","assist":null,"cat":3,"count":null,"time":"","order":1,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":false},{"date":"2026-11-19","line":"FB 20:00 新品單品介紹發文","text":"新品單品介紹發文","platform":"FB","who":"小逸","assist":null,"cat":3,"count":null,"time":"20:00","order":1,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":false},{"date":"2026-11-19","line":"KOL 小愛探店預定時間 高雄門市 11/17-19拍攝 20上片","text":"KOL 小愛探店預定時間 高雄門市 11/17-19拍攝 20上片","platform":"其他","who":"小逸","assist":null,"cat":3,"count":null,"time":"","order":2,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":false},{"date":"2026-11-20","line":"IG 小愛探店影片 發布","text":"小愛探店影片 發布","platform":"IG","who":"家榛","assist":null,"cat":3,"count":null,"time":"","order":1,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":false},{"date":"2026-11-20","line":"IG 知識型貼文 20:00","text":"知識型貼文","platform":"IG","who":"小逸","assist":null,"cat":3,"count":null,"time":"20:00","order":1,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":false},{"date":"2026-11-20","line":"FB 20:00 新品單品介紹發文","text":"新品單品介紹發文","platform":"FB","who":"小逸","assist":null,"cat":3,"count":null,"time":"20:00","order":2,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":false},{"date":"2026-11-24","line":"黑色星期五活動預備","text":"黑色星期五活動預備","platform":"其他","who":"小逸","assist":null,"cat":5,"count":null,"time":"","order":1,"common":false,"imported":true,"createdBy":"排程表","done":0,"doneFlag":false}],"events":[{"date":"2026-11-16","title":"新品直播","kind":"live"},{"date":"2026-11-17","title":"GA 上架","kind":"launch"},{"date":"2026-11-27","title":"黑五活動","kind":"other"},{"date":"2026-11-30","title":"新品直播","kind":"live"},{"date":"2026-12-01","title":"新品上架","kind":"launch"},{"date":"2026-12-14","title":"新品直播","kind":"live"},{"date":"2026-12-15","title":"食菇上架","kind":"launch"},{"date":"2026-12-28","title":"新品直播","kind":"live"},{"date":"2026-12-29","title":"新品上架","kind":"launch"}],"leaves":[{"name":"家榛","from":"2026-12-16","to":"2026-12-21","reason":"出國"}],"notes":[],"kols":[{"name":"GAGA","item":"聯名穿搭貼文 · 主責 小逸","fee":"4500","steps":{"sent":true,"received":true,"photo":true,"posted":true}},{"name":"泡芙","item":"Reels · 主責 家榛","fee":"6000","steps":{"sent":true,"received":true,"photo":false,"posted":false}},{"name":"雯雯","item":"Reels 11/18 發布 · 主責 家榛","fee":"6000","steps":{"sent":true,"received":true,"photo":true,"posted":true}},{"name":"小愛","item":"探店影片 11/20 · 主責 小逸","fee":"3000","steps":{"sent":true,"received":true,"photo":false,"posted":false}},{"name":"亮亮","item":"穿搭貼文 · 主責 小逸","fee":"5000","steps":{"sent":true,"received":true,"photo":true,"posted":true}}]};
 var DEFAULT_LINKS = [ {name:'行銷排程表', url:'https://docs.google.com/spreadsheets/d/1vrsXPERq4ppkHmlhdwU3IHKc6WZrgN9Kc8H97mvVQAs/edit?gid=3000#gid=3000'}, {name:'FB 貼文', url:'https://yuu7073.github.io/vvdouble-fbpost/'}, {name:'WebP 轉 JPG', url:'https://yuu7073.github.io/vvdouble-webp2jpg/'}, {name:'文案工具', url:'https://yuu7073.github.io/write/'} ];
 var links = DEFAULT_LINKS.slice();
 var IG_FN = 'https://asia-east1-vvdouble-shopline.cloudfunctions.net/igwall';
@@ -524,7 +522,7 @@ function kindOf(t){
 function isVideo(t){ var k=kindOf(t); return k==='quick'||k==='overview'||k==='brandvideo'||k==='kolvideo'||k==='othervideo'; }
 function unitsDone(t){ return t.count ? (t.done||0) : (isDone(t)?1:0); }
 
-/* line parser: "限動 IG 新品介紹*8 家榛 +小逸 12:00前" */
+/* line parser: "限動 IG 新品介紹*8 同事A +同事B 12:00前" */
 function parseLine(line, defaultWho){
   var raw=line.trim(); if(!raw) return null;
   var toks=raw.split(/\s+/);
@@ -785,7 +783,7 @@ function renderPlan(){
   if(view!=='plan') return;
   var td=today(), h='', names=staffNames();
   var cyc=cycleOf(ymd(weekStart));
-  var ex=names[0]||'家榛', ex2=names[1]||'小逸';
+  var ex=names[0]||'同事A', ex2=names[1]||'同事B';
   h+='<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap"><button class="btn" data-act="wk-prev">‹</button><div class="wk">'+md(ymd(weekStart))+' – '+md(ymd(addDays(weekStart,6)))+'</div><button class="btn" data-act="wk-next">›</button><button class="btn sm" data-act="wk-today">本週</button><span style="font-size:11px;color:#8A90A0">兩週期間 '+md(cyc[0])+' – '+md(cyc[1])+'</span><span id="planBad" style="font-size:11px;color:var(--red);font-weight:700"></span><button class="btn pr" style="margin-left:auto" data-act="plan-save-all">全部儲存</button></div>';
   h+='<div class="tip"><span>一行一項</span><span><code>IG 新品介紹*8</code> → 限動 8 則</span><span><code>KOL影片 +'+esc(ex2)+'</code> → 協助 '+esc(ex2)+'</span><span><code>&lt;發布&gt;新品貼文</code> → 類別 發布</span><span><code>FB 20:00 發文排程</code></span></div>';
   for(var i=0;i<7;i++){
@@ -1022,7 +1020,6 @@ function renderSettings(){
   h+='<div class="srow" style="background:transparent;border:none;font-size:10px;color:#8A90A0;padding:0 10px"><span>信箱</span><span>名字</span><span>角色</span><span>顏色</span><span></span></div>';
   people.forEach(function(p,i){ h+='<div class="srow" data-pi="'+i+'"><input type="email" data-pf="email" value="'+esc(p.email)+'"><input type="text" data-pf="name" value="'+esc(p.name)+'"><select data-pf="role"><option value="staff"'+(p.role!=='admin'?' selected':'')+'>執行</option><option value="admin"'+(p.role==='admin'?' selected':'')+'>管理</option></select><input type="color" data-pf="color" value="'+esc(p.color||'#8A90A0')+'"><button class="btn sm dn" data-act="person-del" data-pi="'+i+'">移除</button></div>'; });
   h+='<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" data-act="person-add">新增成員</button><button class="btn pr" data-act="people-save">儲存成員</button></div>';
-  h+='<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)"><div class="lbl">建立登入帳號</div><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="acEmail" type="email" placeholder="信箱" style="padding:7px 10px;border:1px solid var(--bd2);border-radius:8px;flex:1;min-width:180px"><input id="acPw" type="text" placeholder="初始密碼 6 碼以上" style="padding:7px 10px;border:1px solid var(--bd2);border-radius:8px;width:180px"><button class="btn" data-act="account-create">建立</button></div></div></div>';
   h+='<div class="c" style="margin-bottom:12px"><div class="h"><b>上架日 · 直播 · 活動</b></div>';
   events.slice().sort(function(a,b){return a.date<b.date?-1:1;}).forEach(function(e){ h+='<div class="erow"><input type="date" value="'+esc(e.date)+'" data-ef="date" data-id="'+e.id+'"><input type="text" value="'+esc(e.title)+'" data-ef="title" data-id="'+e.id+'"><select data-ef="kind" data-id="'+e.id+'"><option value="launch"'+(e.kind==='launch'?' selected':'')+'>上架日</option><option value="live"'+(e.kind==='live'?' selected':'')+'>直播</option><option value="other"'+(!e.kind||e.kind==='other'?' selected':'')+'>活動</option><option value="notice"'+(e.kind==='notice'?' selected':'')+'>公告</option></select><button class="btn sm dn" data-act="event-del" data-id="'+e.id+'">刪除</button></div>'; });
   h+='<div class="erow"><input type="date" id="evDate"><input type="text" id="evTitle" placeholder="名稱"><select id="evKind"><option value="launch">上架日</option><option value="live">直播</option><option value="other">活動</option><option value="notice">公告</option></select><button class="btn" data-act="event-add">新增</button></div></div>';
@@ -1032,28 +1029,7 @@ function renderSettings(){
   h+='<div class="c" style="margin-bottom:12px"><div class="h"><b>連結</b></div>';
   links.forEach(function(l,i){ h+='<div class="erow" style="grid-template-columns:140px 1fr 60px"><input type="text" data-lk="name" data-li="'+i+'" value="'+esc(l.name)+'"><input type="url" data-lk="url" data-li="'+i+'" value="'+esc(l.url)+'"><button class="btn sm dn" data-act="link-del" data-li="'+i+'">刪除</button></div>'; });
   h+='<div style="display:flex;gap:8px;margin-top:6px"><button class="btn" data-act="link-add">新增</button><button class="btn pr" data-act="links-save">儲存連結</button></div></div>';
-  h+='<div class="c" style="margin-bottom:12px"><div class="h"><b>匯入排程表</b><span>11/16 起 · 來源 行銷行事曆試算表</span></div><div style="display:flex;gap:8px"><button class="btn" data-act="demo-import">匯入</button><button class="btn dn" data-act="demo-clear">移除匯入的資料</button></div></div>';
   $('vSettings').innerHTML=h;
-}
-function demoImport(){
-  var b=db.batch(), now=Date.now();
-  DEMO.tasks.forEach(function(t,i){ b.set(db.collection(COL.tasks).doc('demo_t'+i), Object.assign({createdAt:now+i},t)); });
-  DEMO.events.forEach(function(e,i){ b.set(db.collection(COL.events).doc('demo_ev'+i), Object.assign({createdAt:now,imported:true},e)); });
-  DEMO.kols.forEach(function(k,i){ b.set(db.collection(COL.kols).doc('demo_k'+i), Object.assign({createdAt:now+i,imported:true},k)); });
-  DEMO.leaves.forEach(function(l,i){ b.set(db.collection(COL.leaves).doc('demo_lv'+i), Object.assign({createdAt:now,imported:true},l)); });
-  if(tasks.some(function(t){return t.imported;})){ toast('已經匯入過'); return Promise.resolve(); }
-  return b.commit().then(function(){ toast('已匯入'); setTimeout(function(){ DEMO.leaves.forEach(function(l,i){ applyLeave(Object.assign({id:'demo_lv'+i},l)); }); },1500); });
-}
-function demoClear(){
-  var b=db.batch(), n=0;
-  function del(col,id){ b.delete(db.collection(col).doc(id)); n++; }
-  tasks.forEach(function(t){ if(t.imported||t.id.indexOf('demo_')===0||t.id.indexOf('auto_ev_demo_')===0||(t.leaveId&&t.leaveId.indexOf('demo_')===0)) del(COL.tasks,t.id); });
-  events.forEach(function(e){ if(e.id.indexOf('demo_')===0) del(COL.events,e.id); });
-  kols.forEach(function(k){ if(k.id.indexOf('demo_')===0) del(COL.kols,k.id); });
-  notes.forEach(function(x){ if(x.id.indexOf('demo_')===0) del(COL.notes,x.id); });
-  leaves.forEach(function(l){ if(l.id.indexOf('demo_')===0) del(COL.leaves,l.id); });
-  logs.forEach(function(l){ if(l.id.indexOf('demo_')===0) del(COL.logs,l.id); });
-  return b.commit().then(function(){ toast('已清除 '+n+' 筆'); });
 }
 
 /* ============ MEETING / REPORT ============ */
@@ -1172,8 +1148,7 @@ document.addEventListener('click', function(e){
   /* settings */
   if(act==='person-add'){ people.push({email:'',name:'',role:'staff',color:'#'+Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0')}); renderSettings(); return; }
   if(act==='person-del'){ people.splice(+el.dataset.pi,1); renderSettings(); return; }
-  if(act==='people-save'){ document.querySelectorAll('.srow[data-pi]').forEach(function(r){ var p=people[+r.dataset.pi]; r.querySelectorAll('[data-pf]').forEach(function(f){ p[f.dataset.pf]=f.value.trim?f.value.trim():f.value; }); }); people=people.filter(function(p){return p.email&&p.name;}); if(!people.some(function(p){return p.role==='admin';})){ toast('至少一位管理者'); return; } db.collection(COL.settings).doc('people').set({list:people}).then(function(){ toast('已儲存'); }); return; }
-  if(act==='account-create'){ var em=$('acEmail').value.trim(), pw=$('acPw').value; if(!em||pw.length<6){ toast('信箱或密碼不完整'); return; } if(!people.some(function(p){return p.email.toLowerCase()===em.toLowerCase();})){ toast('請先加入成員並儲存'); return; } var sec=firebase.apps.find(function(a){return a.name==='secondary';})||firebase.initializeApp(FB_CONFIG,'secondary'); sec.auth().createUserWithEmailAndPassword(em,pw).then(function(){ return sec.auth().signOut(); }).then(function(){ toast('帳號已建立'); $('acEmail').value=''; $('acPw').value=''; }).catch(function(err){ toast(err.code==='auth/email-already-in-use'?'此信箱已有帳號':'建立失敗：'+err.message); }); return; }
+  if(act==='people-save'){ document.querySelectorAll('.srow[data-pi]').forEach(function(r){ var p=people[+r.dataset.pi]; r.querySelectorAll('[data-pf]').forEach(function(f){ p[f.dataset.pf]=f.value.trim?f.value.trim():f.value; }); }); people=people.filter(function(p){return p.email&&p.name;}); if(!people.some(function(p){return p.role==='admin';})){ toast('至少一位管理者'); return; } db.collection(COL.settings).doc('people').set({list:people, emails:people.map(function(p){return p.email.toLowerCase();}), admins:people.filter(function(p){return p.role==='admin';}).map(function(p){return p.email.toLowerCase();})}).then(function(){ toast('已儲存'); }); return; }
   if(act==='event-add'){ var d=$('evDate').value, ti=$('evTitle').value.trim(); if(!d||!ti) return; db.collection(COL.events).add({date:d,title:ti,kind:$('evKind').value,by:me.name,createdAt:Date.now()}); return; }
   if(act==='event-del'){ db.collection(COL.events).doc(id).delete(); return; }
   if(act==='ig-period'){ igPeriod=el.dataset.p; renderIg(); return; }
@@ -1186,8 +1161,6 @@ document.addEventListener('click', function(e){
   if(act==='link-add'){ links.push({name:'',url:''}); renderSettings(); return; }
   if(act==='link-del'){ links.splice(+el.dataset.li,1); renderSettings(); return; }
   if(act==='links-save'){ document.querySelectorAll('[data-lk]').forEach(function(f){ links[+f.dataset.li][f.dataset.lk]=f.value.trim(); }); links=links.filter(function(l){return l.name&&l.url;}); db.collection(COL.settings).doc('links').set({list:links}).then(function(){ toast('已儲存'); }); return; }
-  if(act==='demo-import'){ demoImport(); return; }
-  if(act==='demo-clear'){ if(confirm('移除匯入的排程表資料？')) demoClear(); return; }
   if(act==='leave-add'){ var ln=$('lvName').value, lf=$('lvFrom').value, lt=$('lvTo').value, lr=$('lvReason').value.trim(); if(!ln||!lf||!lt||lt<lf){ toast('日期不完整'); return; } db.collection(COL.leaves).add({name:ln,from:lf,to:lt,reason:lr,createdAt:Date.now()}).then(function(ref){ return applyLeave({id:ref.id,name:ln,from:lf,to:lt}); }).then(function(n){ toast('已分類 '+n+' 件'); }); return; }
   if(act==='leave-del'){ var b3=db.batch(); tasks.forEach(function(t){ if(t.leaveId===id){ var u2={leave:firebase.firestore.FieldValue.delete(),leaveId:firebase.firestore.FieldValue.delete()}; if(t.origDate){ u2.date=t.origDate; u2.origDate=firebase.firestore.FieldValue.delete(); } b3.update(db.collection(COL.tasks).doc(t.id),u2); } }); b3.delete(db.collection(COL.leaves).doc(id)); b3.commit(); return; }
 });
@@ -1343,11 +1316,6 @@ $('loginForm').addEventListener('submit', function(e){
   e.preventDefault(); $('lgErr').textContent='';
   var lem=$('lgEmail').value.trim(), lpw=$('lgPw').value;
   auth.signInWithEmailAndPassword(lem, lpw).catch(function(err){
-    if(lem.toLowerCase()===SEED_ADMIN.email && (err.code==='auth/invalid-credential'||err.code==='auth/user-not-found') && lpw.length>=6){
-      return auth.createUserWithEmailAndPassword(lem, lpw).then(function(){ toast('管理者帳號已建立'); }).catch(function(e2){
-        $('lgErr').textContent = e2.code==='auth/email-already-in-use' ? '信箱或密碼不對' : ('建立失敗：'+e2.code);
-      });
-    }
     var m={'auth/invalid-credential':'信箱或密碼不對','auth/user-not-found':'信箱或密碼不對','auth/wrong-password':'信箱或密碼不對','auth/invalid-email':'信箱格式不對','auth/operation-not-allowed':'尚未開啟 Email 登入','auth/too-many-requests':'嘗試次數過多，請稍後再試'};
     $('lgErr').textContent=m[err.code]||('登入失敗：'+err.code);
   });
@@ -1356,14 +1324,18 @@ auth.onAuthStateChanged(function(user){
   if(!user){ me=null; unsub.forEach(function(u){u();}); unsub=[]; $('app').classList.add('hide'); $('login').classList.remove('hide'); return; }
   db.collection(COL.settings).doc('people').get().then(function(d){
     var list=d.exists?(d.data().list||[]):[];
-    if(!d.exists){ list=[SEED_ADMIN]; db.collection(COL.settings).doc('people').set({list:list}); }
     people=list;
     var m=list.find(function(p){return p.email.toLowerCase()===user.email.toLowerCase();});
     if(!m){ $('lgErr').textContent='此信箱尚未加入成員'; auth.signOut(); return; }
     me=Object.assign({uid:user.uid,email:user.email},m);
     $('login').classList.add('hide'); $('app').classList.remove('hide');
     applyMe(); setView('desk'); listen(); ig.fetchedAt=Date.now(); loadIg(false);
-  });
+  }).catch(function(){ $('lgErr').textContent='此信箱沒有權限'; auth.signOut(); });
+});
+$('lgForgot').addEventListener('click', function(){
+  var em=$('lgEmail').value.trim();
+  if(!em){ $('lgErr').textContent='請先填信箱'; return; }
+  auth.sendPasswordResetEmail(em).then(function(){ $('lgErr').textContent='已寄出重設密碼信'; }).catch(function(){ $('lgErr').textContent='已寄出重設密碼信'; });
 });
 window.addEventListener('resize', function(){ renderNotes(); });
 
